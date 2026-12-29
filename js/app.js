@@ -66,9 +66,7 @@ function updateMode() {
   $('#topbar-state').textContent = active ? '2027 · WISH UNLOCKED' : 'PRE-LAUNCH · 2027';
   $('#hero-cta').textContent = active ? 'Open the official wish ↗' : 'Explore the experience ↗';
   $('#footer-state').textContent = active ? '2027 ACTIVE EDITION' : 'PRE-LAUNCH EDITION';
-  $('#generator-hint').textContent = active ? 'Your greeting is ready to make and share.' : 'Personal greetings open when 2027 begins.';
-  $('#generate-button').disabled = !active;
-  $('#share-official').disabled = !active;
+  $('#generator-hint').textContent = active ? 'Your greeting is ready to make and share.' : 'Create a personal New Year greeting for someone you care about.';
   setGreeting(EDITION.officialGreeting);
   if (active && !celebrationChecked) {
     celebrationChecked = true;
@@ -112,7 +110,6 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
 let currentGreeting = '';
 $('#greeting-form').addEventListener('submit', event => {
   event.preventDefault();
-  if (getEditionState() !== 'active') return notify('The official greeting opens when 2027 begins.');
   try {
     currentGreeting = personalizedGreeting($('#recipient').value);
     $('#generated-message').textContent = currentGreeting;
@@ -154,7 +151,6 @@ $('#download-card').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 $('#share-official').addEventListener('click', () => {
-  if (getEditionState() !== 'active') return notify('The official wish opens when 2027 begins.');
   share(`${EDITION.officialGreeting}\n\n${EDITION.signature}`);
 });
 
