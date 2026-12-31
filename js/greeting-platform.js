@@ -1,6 +1,6 @@
 import { createGreeting, getGreeting } from './supabase.js';
 import { downloadGreetingCard } from './greeting-card.js';
-import { shareGreeting, copyText } from './sharing.js';
+import { shareGreeting, copyText, openShareWindow, socialShareUrl } from './sharing.js';
 
 const form = document.querySelector('#creator-form');
 if (form) {
@@ -45,10 +45,19 @@ if (form) {
     finally { button.disabled = false; button.textContent = 'Create greeting link'; }
   });
   byId('copy-link').addEventListener('click', async () => { try { await copyText(savedUrl); status.textContent = 'Greeting link copied.'; } catch (e) { status.textContent = e.message; } });
-  byId('native-share').addEventListener('click', () => shareGreeting(savedUrl, 'A New Year wish for 2027', `A personal greeting from ${formData().sender_name}.`));
-  byId('whatsapp-share').addEventListener('click', () => window.open(`https://wa.me/?text=${encodeURIComponent(`A New Year wish for you ✨ ${savedUrl}`)}`, '_blank', 'noopener,noreferrer'));
-  byId('telegram-share').addEventListener('click', () => window.open(`https://t.me/share/url?url=${encodeURIComponent(savedUrl)}&text=${encodeURIComponent('A New Year wish for you ✨')}`, '_blank', 'noopener,noreferrer'));
-  byId('facebook-share').addEventListener('click', () => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(savedUrl)}`, '_blank', 'noopener,noreferrer'));
+  byId('native-share').addEventListener('click', async () => {
+    try { await shareGreeting(savedUrl, 'A New Year wish for 2027', `A personal greeting from ${activeGreeting?.sender_name || formData().sender_name}.`); status.textContent = navigator.share ? 'Choose an app to share your greeting.' : 'Greeting link copied.'; }
+    catch (error) { if (error.name !== 'AbortError') status.textContent = error.message || 'Sharing is unavailable right now.'; }
+  });
+  for (const platform of ['whatsapp', 'telegram', 'facebook']) {
+    byId(`${platform}-share`).addEventListener('click', async () => {
+      const text = 'A New Year wish for you ✨';
+      try {
+        const opened = await openShareWindow(socialShareUrl(platform, savedUrl, text), `${text}\n${savedUrl}`);
+        status.textContent = opened ? `Opening ${platform[0].toUpperCase()}${platform.slice(1)}…` : 'Greeting link copied.';
+      } catch (error) { status.textContent = error.message || 'Sharing is unavailable right now.'; }
+    });
+  }
   byId('download-png').addEventListener('click', () => { try { downloadGreetingCard(activeGreeting || formData(), form.elements['card-format'].value); } catch (e) { status.textContent = e.message; } });
   byId('download-shared-png').addEventListener('click', () => { try { downloadGreetingCard(activeGreeting || formData(), form.elements['card-format'].value); } catch (e) { status.textContent = e.message; } });
   byId('create-another').addEventListener('click', () => {

@@ -3,6 +3,7 @@ import { getCountdown, getEditionState } from './date-engine.js';
 import { personalizedGreeting, shareText } from './greeting-engine.js';
 import { read, write } from './storage.js';
 import { initNavigation } from './navigation.js';
+import { openShareWindow, socialShareUrl } from './sharing.js';
 
 initNavigation();
 const $ = selector => document.querySelector(selector);
@@ -129,10 +130,11 @@ async function copyText(text) {
 $('#copy-greeting').addEventListener('click', () => currentGreeting && copyText(currentGreeting));
 async function share(message) {
   const text = shareText(message);
+  const url = new URL('/', location.href).href;
   if (navigator.share) {
-    try { await navigator.share({ title: `A New Year wish from ${EDITION.creator}`, text }); }
+    try { await navigator.share({ title: `A New Year wish from ${EDITION.creator}`, text, url }); }
     catch (error) { if (error.name !== 'AbortError') notify('Sharing is unavailable right now.'); }
-  } else await copyText(text);
+  } else await copyText(`${text}\n\n${url}`);
 }
 $('#share-greeting').addEventListener('click', () => currentGreeting && share(currentGreeting));
 $('#download-card').addEventListener('click', () => {
@@ -155,15 +157,26 @@ $('#share-official').addEventListener('click', () => {
   share(`${EDITION.officialGreeting}\n\n${EDITION.signature}`);
 });
 $('#share-website').addEventListener('click', async () => {
-  const url = location.origin;
+  const url = new URL('/', location.href).href;
   if (navigator.share) {
     try { await navigator.share({ title: 'Stephen Genz New Year Experience 2027', text: 'Create and share a personal New Year greeting.', url }); }
     catch (error) { if (error.name !== 'AbortError') notify('Sharing is unavailable right now.'); }
   } else {
-    try { await navigator.clipboard.writeText(url); notify('Website link copied.'); }
+    try { await copyText(url); }
     catch { notify('Copy is unavailable in this browser.'); }
   }
 });
+$('#copy-site-link').addEventListener('click', () => copyText(new URL('/', location.href).href));
+for (const platform of ['whatsapp', 'telegram', 'facebook']) {
+  $(`#share-${platform}`).addEventListener('click', async () => {
+    const url = new URL('/', location.href).href;
+    const text = 'Create and share a personal New Year greeting.';
+    try {
+      const opened = await openShareWindow(socialShareUrl(platform, url, text), `${text}\n${url}`);
+      notify(opened ? `Opening ${platform[0].toUpperCase()}${platform.slice(1)}…` : 'Website link copied.');
+    } catch { notify('Sharing is unavailable right now.'); }
+  });
+}
 
 function renderList(listName) {
   const list = read(`list-${listName}`, []);
