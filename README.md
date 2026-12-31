@@ -32,3 +32,7 @@ Update `js/config.js` with the year, launch wall time, IANA timezone, creator de
 ## Shareable greeting platform
 
 The existing page now includes the greeting creator, client-side PNG export, and a Supabase-backed link flow. Start with [PLATFORM_SETUP.md](PLATFORM_SETUP.md) for Vite, Supabase migration and Edge Function deployment, and Cloudflare Pages configuration. Greeting links remain unavailable until Supabase project credentials and deployed functions are configured.
+
+## Cloudflare Pages deployment
+
+The production site is configured on Cloudflare Pages with the GitHub repository `supremenjenga87-bit/NEW-YEAR`, production branch `main`, build command `npm run build`, and output directory `dist`. The build environment uses Node.js 22.12.0. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in both Preview and Production environments; these are public browser configuration values, not service-role credentials. The Pages Function that generates share-link metadata also reads `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
