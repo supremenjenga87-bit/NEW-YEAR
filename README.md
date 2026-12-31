@@ -28,3 +28,7 @@ Update `js/config.js` with the year, launch wall time, IANA timezone, creator de
 6. Switch themes, reload, and confirm the selected theme persists. Check the greeting, cards, forms, and navigation in both themes.
 7. Check the downloadable greeting SVG for the recipient, 2027 label, readable message, and Stephen Njenga attribution. Try clipboard copy and native sharing where available.
 8. Press Play Sound to hear the celebration chime, press Stop Sound while it plays, and confirm no audio starts automatically on page load.
+
+## Shareable greeting platform
+
+The existing page now includes the greeting creator, client-side PNG export, and a Supabase-backed link flow. Start with [PLATFORM_SETUP.md](PLATFORM_SETUP.md) for Vite, Supabase migration and Edge Function deployment, and Cloudflare Pages configuration. Greeting links remain unavailable until Supabase project credentials and deployed functions are configured.

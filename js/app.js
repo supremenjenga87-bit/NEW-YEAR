@@ -11,7 +11,7 @@ const celebrationAudio = $('#celebration-audio');
 const soundToggle = $('#sound-toggle');
 celebrationAudio.loop = true;
 let celebrationChecked = false;
-let soundArmed = true;
+let soundArmed = false;
 let toastTimer;
 function notify(message) {
   toast.textContent = message; toast.classList.add('show');
@@ -26,8 +26,8 @@ function playChime() {
   const request = celebrationAudio.play();
   if (request) request.catch(() => { soundArmed = false; setSoundButton('PLAY SOUND', false); });
 }
-setSoundButton('STOP SOUND', true);
-playChime();
+celebrationAudio.pause();
+setSoundButton('PLAY SOUND', false);
 soundToggle.addEventListener('click', () => {
   if (!celebrationAudio.paused && !celebrationAudio.ended) {
     celebrationAudio.pause(); celebrationAudio.currentTime = 0; soundArmed = false; setSoundButton('PLAY SOUND', false);
@@ -64,7 +64,8 @@ function updateMode() {
   $('#hero-lede').textContent = active ? EDITION.activeIntro : 'A wish prepared before the year. Ready to meet you when 2027 begins.';
   $('#status-label').textContent = active ? 'THE WISH IS NOW OPEN' : 'PREPARED IN ADVANCE';
   $('#topbar-state').textContent = active ? '2027 · WISH UNLOCKED' : 'PRE-LAUNCH · 2027';
-  $('#hero-cta').textContent = active ? 'Open the official wish ↗' : 'Explore the experience ↗';
+  $('#hero-cta').textContent = active ? 'Open the official wish ↗' : 'Create your own greeting ↗';
+  $('#hero-cta').href = active ? '#official' : '#create-greeting';
   $('#footer-state').textContent = active ? '2027 ACTIVE EDITION' : 'PRE-LAUNCH EDITION';
   $('#generator-hint').textContent = active ? 'Your greeting is ready to make and share.' : 'Create a personal New Year greeting for someone you care about.';
   setGreeting(EDITION.officialGreeting);
@@ -152,6 +153,16 @@ $('#download-card').addEventListener('click', () => {
 });
 $('#share-official').addEventListener('click', () => {
   share(`${EDITION.officialGreeting}\n\n${EDITION.signature}`);
+});
+$('#share-website').addEventListener('click', async () => {
+  const url = location.origin;
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Stephen Genz New Year Experience 2027', text: 'Create and share a personal New Year greeting.', url }); }
+    catch (error) { if (error.name !== 'AbortError') notify('Sharing is unavailable right now.'); }
+  } else {
+    try { await navigator.clipboard.writeText(url); notify('Website link copied.'); }
+    catch { notify('Copy is unavailable in this browser.'); }
+  }
 });
 
 function renderList(listName) {
